@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANPR — Automatic Number Plate Recognition</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <p class="eyebrow">Digital Image Processing Project</p>
+      <h1>Automatic Number Plate Recognition</h1>
+      <p class="subtitle">Upload a vehicle image to detect the number plate, preprocess it, and extract the plate number via OCR.</p>
+    </header>
+
+    <section class="card upload-card">
+      <form action="{{ url_for('analyze') }}" method="POST" enctype="multipart/form-data" class="upload-form">
+        <label for="image-input" class="file-label">
+          <span class="file-title">Select Vehicle Image</span>
+          <span class="file-hint">PNG, JPG, JPEG, BMP, or WEBP (max 16 MB)</span>
+          <input id="image-input" type="file" name="image" accept=".png,.jpg,.jpeg,.bmp,.webp" required />
+        </label>
+        <button type="submit" class="btn-primary">Analyze Image</button>
+      </form>
+      {% if error %}
+      <div class="alert-error">{{ error }}</div>
+      {% endif %}
+    </section>
+
+    {% if result %}
+    <section class="card result-card">
+      <div class="result-header">
+        <div>
+          <span class="badge">{{ "Plate Detected" if result.plate_detected else "Full-Image Fallback" }}</span>
+          <h2>Extracted Plate: <span class="plate-text">{{ result.plate_number }}</span></h2>
+        </div>
+        <div class="meta">
+          <div><strong>Confidence:</strong> {{ "%.1f"|format(result.confidence * 100) }}%</div>
+          <div><strong>Engine:</strong> {{ result.ocr_engine }}</div>
+          <div><strong>Time:</strong> {{ result.timestamp }}</div>
+        </div>
+      </div>
+
+      <div class="image-grid">
+        <figure class="img-box">
+          <figcaption>1. Annotated Detection</figcaption>
+          <img src="{{ url_for('serve_detection', filename=result.annotated_image) }}" alt="Annotated vehicle detection" />
+        </figure>
+        <figure class="img-box">
+          <figcaption>2. Cropped Plate</figcaption>
+          <img src="{{ url_for('serve_detection', filename=result.cropped_plate) }}" alt="Cropped number plate" />
+        </figure>
+        <figure class="img-box">
+          <figcaption>3. Preprocessed (OCR Input)</figcaption>
+          <img src="{{ url_for('serve_detection', filename=result.preprocessed_plate) }}" alt="Preprocessed number plate" />
+        </figure>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="card">
+      <h3>Recent Detection Records</h3>
+      {% if records %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Input File</th>
+              <th>Plate Number</th>
+              <th>Confidence</th>
+              <th>Engine</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rec in records %}
+            <tr>
+              <td>{{ rec.timestamp }}</td>
+              <td>{{ rec.input_filename }}</td>
+              <td class="mono">{{ rec.plate_number }}</td>
+              <td>{{ "%.1f"|format(rec.confidence * 100) }}%</td>
+              <td>{{ rec.ocr_engine }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="empty-state">No detections recorded yet. Upload an image above to get started.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

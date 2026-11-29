@@ -1,0 +1,9 @@
+flask>=3.0.0
+werkzeug>=3.0.0
+opencv-python>=4.9.0
+numpy>=1.26.0
+easyocr>=1.7.1
+pytesseract>=0.3.10
+ultralytics>=8.2.0
+pandas>=2.2.0
+matplotlib>=3.8.0
