@@ -1,0 +1,4 @@
+.env.deploy
+.deploy_cache.json
+app.zip
+!.env.deploy.example
