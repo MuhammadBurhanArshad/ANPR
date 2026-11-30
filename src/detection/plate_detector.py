@@ -37,7 +37,7 @@ def _count_character_components(gray_roi: np.ndarray) -> int:
         carea = stats[idx, cv2.CC_STAT_AREA]
         if carea < 12:
             continue
-        if (0.25 * h <= ch <= 0.90 * h) and (0.015 * w <= cw <= 0.25 * w):
+        if (0.22 * h <= ch <= h) and (0.015 * w <= cw <= 0.28 * w):
             char_count += 1
     return char_count
 
@@ -56,17 +56,17 @@ def _score_plate_candidates(
 
     for contour in contours:
         area = cv2.contourArea(contour)
-        if area < img_area * 0.002 or area > img_area * 0.20:
+        if area < img_area * 0.0012 or area > img_area * 0.20:
             continue
 
         peri = cv2.arcLength(contour, True)
         approx = cv2.approxPolyDP(contour, 0.02 * peri, True)
         x, y, w, h = cv2.boundingRect(approx)
-        if w < 55 or h < 14:
+        if w < 50 or h < 12:
             continue
 
         aspect_ratio = w / float(h)
-        if not (1.8 <= aspect_ratio <= 6.2):
+        if not (1.6 <= aspect_ratio <= 6.5):
             continue
 
         rect_area = w * h
@@ -131,15 +131,14 @@ def detect_plate(image: np.ndarray) -> DetectionResult:
     canny_contours, _ = cv2.findContours(closed, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
     canny_contours = sorted(canny_contours, key=cv2.contourArea, reverse=True)[:40]
 
-    # Pass 2: Morphological Black-Hat + Sobel vertical edges (highlights dark characters on bright plates).
+    # Pass 2: Morphological Black-Hat (highlights dark characters on bright plates).
     blackhat_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (17, 5))
     blackhat = cv2.morphologyEx(filtered, cv2.MORPH_BLACKHAT, blackhat_kernel)
-    bh_sobel = cv2.convertScaleAbs(cv2.Sobel(blackhat, cv2.CV_32F, 1, 0, ksize=3))
-    _, bh_thresh = cv2.threshold(bh_sobel, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    _, bh_thresh = cv2.threshold(blackhat, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     bh_closed = cv2.morphologyEx(
         bh_thresh,
         cv2.MORPH_CLOSE,
-        cv2.getStructuringElement(cv2.MORPH_RECT, (17, 5)),
+        cv2.getStructuringElement(cv2.MORPH_RECT, (23, 5)),
     )
     bh_closed = cv2.morphologyEx(
         bh_closed,
