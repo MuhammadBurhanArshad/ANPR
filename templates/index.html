@@ -30,9 +30,10 @@
 
     {% if result %}
     <section class="card result-card">
+      {% if result.plate_detected %}
       <div class="result-header">
         <div>
-          <span class="badge">{{ "Plate Detected" if result.plate_detected else "Full-Image Fallback" }}</span>
+          <span class="badge">Number Plate Detected</span>
           <h2>Extracted Plate: <span class="plate-text">{{ result.plate_number }}</span></h2>
         </div>
         <div class="meta">
@@ -44,18 +45,38 @@
 
       <div class="image-grid">
         <figure class="img-box">
-          <figcaption>1. Annotated Detection</figcaption>
+          <figcaption>Annotated Plate Detection</figcaption>
           <img src="{{ url_for('serve_detection', filename=result.annotated_image) }}" alt="Annotated vehicle detection" />
         </figure>
         <figure class="img-box">
-          <figcaption>2. Cropped Plate</figcaption>
+          <figcaption>Extracted Number Plate Only</figcaption>
           <img src="{{ url_for('serve_detection', filename=result.cropped_plate) }}" alt="Cropped number plate" />
         </figure>
         <figure class="img-box">
-          <figcaption>3. Preprocessed (OCR Input)</figcaption>
+          <figcaption>Final Preprocessed (OCR Input)</figcaption>
           <img src="{{ url_for('serve_detection', filename=result.preprocessed_plate) }}" alt="Preprocessed number plate" />
         </figure>
       </div>
+      {% endif %}
+
+      {% if result.dip_steps %}
+      <div class="dip-section">
+        <h3>Step-by-Step Digital Image Processing Pipeline</h3>
+        <p class="subtitle">Intermediate transformations applied from input image to plate extraction and binarization.</p>
+        <div class="dip-grid">
+          {% for step in result.dip_steps %}
+          <figure class="img-box">
+            <figcaption>
+              <span class="step-title">{{ step.title }}</span>
+              <span class="step-lecture">{{ step.lecture }}</span>
+              <span class="step-desc">{{ step.description }}</span>
+            </figcaption>
+            <img src="{{ url_for('serve_detection', filename=step.filename) }}" alt="{{ step.title }}" />
+          </figure>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
     </section>
     {% endif %}
 

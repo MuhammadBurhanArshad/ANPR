@@ -36,10 +36,16 @@ def main() -> None:
         raise FileNotFoundError(f"Input file not found: {args.input}")
 
     result = run_anpr_pipeline(args.input, args.output_dir)
+    if not result["plate_detected"]:
+        print(f"[ANPR] {result['error']}")
+        print(f"[ANPR] DIP Steps    : {len(result['dip_steps'])} saved in {args.output_dir / 'detections'}")
+        return
+
     print(f"[ANPR] Plate Number : {result['plate_number']}")
     print(f"[ANPR] Confidence   : {result['confidence']:.2%}")
     print(f"[ANPR] Engine       : {result['ocr_engine']}")
     print(f"[ANPR] Annotated    : {args.output_dir / 'detections' / result['annotated_image']}")
+    print(f"[ANPR] DIP Steps    : {len(result['dip_steps'])} stages saved")
 
 
 if __name__ == "__main__":

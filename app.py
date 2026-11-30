@@ -75,6 +75,17 @@ def analyze():
         )
 
     records = load_records(OUTPUT_DIR / "records")
+    if not result.get("plate_detected"):
+        return (
+            render_template(
+                "index.html",
+                result=result,
+                error=result.get("error", "No number plate detected."),
+                records=records[:10],
+            ),
+            422,
+        )
+
     return render_template("index.html", result=result, error=None, records=records[:10])
 
 

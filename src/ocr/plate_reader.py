@@ -63,17 +63,18 @@ def read_plate_text(plate_image: np.ndarray) -> OCRResult:
     try:
         import pytesseract
 
-        config = "--psm 7 -c tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-"
-        raw = pytesseract.image_to_string(plate_image, config=config)
-        cleaned = clean_plate_text(raw)
-        return OCRResult(
-            text=cleaned or "UNREADABLE",
-            confidence=0.0 if not cleaned else 0.75,
-            engine="pytesseract",
-        )
-    except ImportError as exc:
-        raise RuntimeError(
-            "No OCR backend available. Install 'easyocr' or 'pytesseract' (with tesseract)."
-        ) from exc
+        try:
+            config = "--psm 7 -c tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-"
+            raw = pytesseract.image_to_string(plate_image, config=config)
+            cleaned = clean_plate_text(raw)
+            return OCRResult(
+                text=cleaned or "UNREADABLE",
+                confidence=0.0 if not cleaned else 0.75,
+                engine="pytesseract",
+            )
+        except (pytesseract.TesseractNotFoundError, OSError):
+            return OCRResult(text="OCR_UNAVAILABLE", confidence=0.0, engine="none")
+    except ImportError:
+        return OCRResult(text="OCR_UNAVAILABLE", confidence=0.0, engine="none")
 
     return OCRResult(text="UNREADABLE", confidence=0.0, engine="easyocr")
