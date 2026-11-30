@@ -101,5 +101,14 @@ def api_records():
     return jsonify(load_records(OUTPUT_DIR / "records"))
 
 
+@app.route("/api/records/csv", methods=["GET"])
+def api_records_csv():
+    """Download saved ANPR detection records as CSV."""
+    csv_path = OUTPUT_DIR / "records" / "detections.csv"
+    if not csv_path.exists():
+        return ("timestamp,input_filename,plate_number,confidence,ocr_engine,annotated_image,cropped_plate,preprocessed_plate\n", 200, {"Content-Type": "text/csv; charset=utf-8"})
+    return send_from_directory(OUTPUT_DIR / "records", "detections.csv", as_attachment=True)
+
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=True)

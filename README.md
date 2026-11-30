@@ -67,9 +67,13 @@ python src/main.py --input data/samples/car.jpg
 ```
 
 ## Deliverables
-1. Working ANPR software prototype (image & video support)
-2. Number plate detection with bounding box visualization
+1. Working ANPR software prototype (mandatory number plate detection + step-by-step DIP visualization)
+2. Number plate detection with bounding box visualization & Sobel vertical-edge fallback
 3. Recognized plate number via OCR
-4. Timestamped detection records
+4. Timestamped detection records (CSV & JSON)
 5. Project documentation (`docs/`)
 6. Final live demonstration
+
+## Git Branches
+- `mid-exam` — **Part 1 (70%):** Mandatory number plate detection gate, step-by-step DIP pipeline visualization (`Notes-DIP` Lectures 01–08), and Flask web UI.
+- `final-project` — **Part 2 (100%):** Sobel vertical-edge fallback detector, locally adaptive thresholding, CSV export endpoint, curated test samples (`data/samples/`), and `pytest` suite (`tests/`).

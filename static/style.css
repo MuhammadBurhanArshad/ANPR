@@ -244,3 +244,28 @@ th {
   font-size: 0.78rem;
   color: var(--muted);
 }
+
+.records-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.records-header h3 {
+  margin: 0;
+}
+
+.btn-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+}
+
+.btn-link:hover {
+  border-color: var(--accent);
+}

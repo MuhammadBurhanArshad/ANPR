@@ -81,7 +81,10 @@
     {% endif %}
 
     <section class="card">
-      <h3>Recent Detection Records</h3>
+      <div class="records-header">
+        <h3>Recent Detection Records</h3>
+        <a href="{{ url_for('api_records_csv') }}" class="btn-link">Download CSV</a>
+      </div>
       {% if records %}
       <div class="table-wrap">
         <table>

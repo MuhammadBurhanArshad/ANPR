@@ -42,6 +42,14 @@ def preprocess_plate_with_steps(plate_image: np.ndarray) -> Tuple[np.ndarray, Li
     sharpened = cv2.addWeighted(enhanced, 1.5, blurred, -0.5, 0)
 
     _, binary = cv2.threshold(sharpened, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    adaptive = cv2.adaptiveThreshold(
+        sharpened,
+        255,
+        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+        cv2.THRESH_BINARY,
+        blockSize=15,
+        C=4,
+    )
 
     steps = [
         DIPStep(
@@ -78,6 +86,13 @@ def preprocess_plate_with_steps(plate_image: np.ndarray) -> Tuple[np.ndarray, Li
             lecture="Lecture 07",
             description="Automatic binarization separating characters from plate background.",
             image=binary,
+        ),
+        DIPStep(
+            key="11_plate_adaptive",
+            title="11. Locally Adaptive Thresholding",
+            lecture="Lecture 07",
+            description="Gaussian local thresholding for uneven shadows or glare.",
+            image=adaptive,
         ),
     ]
     return binary, steps
