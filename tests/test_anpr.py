@@ -67,7 +67,7 @@ def test_pipeline_mandatory_gate_and_outputs(tmp_path: Path):
         assert (tmp_path / "pos_out" / "detections" / step["filename"]).exists()
 
 
-def test_flask_routes_analyze_and_records(tmp_path: Path, monkeypatch):
+def test_flask_routes_analyze_and_stateless_cleanup(tmp_path: Path, monkeypatch):
     import app as app_module
 
     monkeypatch.setattr(app_module, "UPLOAD_DIR", tmp_path / "uploads")
@@ -75,8 +75,6 @@ def test_flask_routes_analyze_and_records(tmp_path: Path, monkeypatch):
 
     client = flask_app.test_client()
     assert client.get("/").status_code == 200
-    assert client.get("/api/records").status_code == 200
-    assert client.get("/api/records/csv").status_code == 200
 
     # Negative upload -> HTTP 422 with mandatory plate error
     neg_bytes = (SAMPLES_DIR / "sample_no_plate.jpg").read_bytes()
@@ -87,7 +85,7 @@ def test_flask_routes_analyze_and_records(tmp_path: Path, monkeypatch):
     )
     assert resp_neg.status_code == 422
 
-    # Positive upload -> HTTP 200 with DIP pipeline gallery
+    # Positive upload -> HTTP 200 with DIP pipeline gallery & old files cleaned
     pos_bytes = (SAMPLES_DIR / "sample_car_plate.jpg").read_bytes()
     resp_pos = client.post(
         "/analyze",
@@ -96,3 +94,6 @@ def test_flask_routes_analyze_and_records(tmp_path: Path, monkeypatch):
     )
     assert resp_pos.status_code == 200
     assert b"Step-by-Step Digital Image Processing Pipeline" in resp_pos.data
+    assert list((tmp_path / "uploads").iterdir()) == []
+    det_names = [p.name for p in (tmp_path / "outputs" / "detections").iterdir()]
+    assert not any("sample_no_plate" in name for name in det_names)
