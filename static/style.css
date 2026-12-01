@@ -218,8 +218,46 @@ th {
 .dip-grid {
   margin-top: 1rem;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: 1fr;
   gap: 1rem;
+}
+
+.dip-step-card img {
+  max-height: 360px;
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.preview-wrap {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  background: #0b1220;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.preview-wrap.hidden {
+  display: none;
+}
+
+.preview-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.preview-name {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.preview-img {
+  display: block;
+  max-height: 280px;
+  max-width: 100%;
+  border-radius: 6px;
 }
 
 .step-title {

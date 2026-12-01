@@ -23,6 +23,13 @@
         </label>
         <button type="submit" class="btn-primary">Analyze Image</button>
       </form>
+      <div id="preview-wrap" class="preview-wrap hidden">
+        <div class="preview-header">
+          <span class="badge">Selected Image</span>
+          <span id="preview-name" class="preview-name"></span>
+        </div>
+        <img id="preview-img" class="preview-img" alt="Selected vehicle preview" />
+      </div>
       {% if error %}
       <div class="alert-error">{{ error }}</div>
       {% endif %}
@@ -65,10 +72,9 @@
         <p class="subtitle">Intermediate transformations applied from input image to plate extraction and binarization.</p>
         <div class="dip-grid">
           {% for step in result.dip_steps %}
-          <figure class="img-box">
+          <figure class="img-box dip-step-card">
             <figcaption>
               <span class="step-title">{{ step.title }}</span>
-              <span class="step-lecture">{{ step.lecture }}</span>
               <span class="step-desc">{{ step.description }}</span>
             </figcaption>
             <img src="{{ url_for('serve_detection', filename=step.filename) }}" alt="{{ step.title }}" />
@@ -112,5 +118,25 @@
       {% endif %}
     </section>
   </main>
+  <script>
+    (function () {
+      const input = document.getElementById("image-input");
+      const wrap = document.getElementById("preview-wrap");
+      const img = document.getElementById("preview-img");
+      const nameEl = document.getElementById("preview-name");
+      if (!input || !wrap || !img) return;
+      input.addEventListener("change", function () {
+        const file = input.files && input.files[0];
+        if (!file) {
+          wrap.classList.add("hidden");
+          img.removeAttribute("src");
+          return;
+        }
+        nameEl.textContent = file.name;
+        img.src = URL.createObjectURL(file);
+        wrap.classList.remove("hidden");
+      });
+    })();
+  </script>
 </body>
 </html>
