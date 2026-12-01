@@ -85,38 +85,6 @@
       {% endif %}
     </section>
     {% endif %}
-
-    <section class="card">
-      <h3>Recent Detection Records</h3>
-      {% if records %}
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Timestamp</th>
-              <th>Input File</th>
-              <th>Plate Number</th>
-              <th>Confidence</th>
-              <th>Engine</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for rec in records %}
-            <tr>
-              <td>{{ rec.timestamp }}</td>
-              <td>{{ rec.input_filename }}</td>
-              <td class="mono">{{ rec.plate_number }}</td>
-              <td>{{ "%.1f"|format(rec.confidence * 100) }}%</td>
-              <td>{{ rec.ocr_engine }}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-      {% else %}
-      <p class="empty-state">No detections recorded yet. Upload an image above to get started.</p>
-      {% endif %}
-    </section>
   </main>
   <script>
     (function () {

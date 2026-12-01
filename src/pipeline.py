@@ -10,7 +10,15 @@ from src.detection.plate_detector import detect_plate
 from src.dip_types import DIPStep
 from src.ocr.plate_reader import read_plate_text
 from src.preprocessing.plate_preprocessor import preprocess_plate_with_steps
-from src.storage.record_store import DetectionRecord, save_record
+
+
+def _clear_directory(directory: Path) -> None:
+    """Remove previously generated files in directory while preserving .gitkeep."""
+    if not directory.exists():
+        return
+    for item in directory.iterdir():
+        if item.is_file() and item.name != ".gitkeep":
+            item.unlink(missing_ok=True)
 
 
 def _save_dip_steps(steps: List[DIPStep], detections_dir: Path, prefix: str) -> List[Dict[str, str]]:
@@ -38,8 +46,8 @@ def run_anpr_pipeline(image_path: Path, output_dir: Path) -> Dict[str, Any]:
         raise ValueError(f"Could not read image file: {image_path}")
 
     detections_dir = output_dir / "detections"
-    records_dir = output_dir / "records"
     detections_dir.mkdir(parents=True, exist_ok=True)
+    _clear_directory(detections_dir)
 
     timestamp_iso = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
@@ -94,18 +102,6 @@ def run_anpr_pipeline(image_path: Path, output_dir: Path) -> Dict[str, Any]:
     cv2.imwrite(str(detections_dir / annotated_name), annotated)
     cv2.imwrite(str(detections_dir / crop_name), detection.plate_crop)
     cv2.imwrite(str(detections_dir / prep_name), preprocessed)
-
-    record = DetectionRecord(
-        timestamp=timestamp_iso,
-        input_filename=image_path.name,
-        plate_number=ocr_result.text,
-        confidence=ocr_result.confidence,
-        ocr_engine=ocr_result.engine,
-        annotated_image=annotated_name,
-        cropped_plate=crop_name,
-        preprocessed_plate=prep_name,
-    )
-    save_record(record, records_dir)
 
     return {
         "timestamp": timestamp_iso,

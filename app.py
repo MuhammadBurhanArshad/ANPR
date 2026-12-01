@@ -2,11 +2,10 @@
 
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template, request, send_from_directory
+from flask import Flask, render_template, request, send_from_directory
 from werkzeug.utils import secure_filename
 
 from src.pipeline import run_anpr_pipeline
-from src.storage.record_store import load_records
 
 BASE_DIR = Path(__file__).resolve().parent
 UPLOAD_DIR = BASE_DIR / "data" / "raw" / "images"
@@ -21,17 +20,24 @@ def _is_allowed_file(filename: str) -> bool:
     return Path(filename).suffix.lower() in ALLOWED_EXTENSIONS
 
 
+def _clear_uploads() -> None:
+    """Remove any leftover uploaded images to save server disk space."""
+    if not UPLOAD_DIR.exists():
+        return
+    for item in UPLOAD_DIR.iterdir():
+        if item.is_file() and item.name != ".gitkeep":
+            item.unlink(missing_ok=True)
+
+
 @app.route("/", methods=["GET"])
 def index():
-    """Render the ANPR upload form and recent detection history."""
-    records = load_records(OUTPUT_DIR / "records")
-    return render_template("index.html", result=None, error=None, records=records[:10])
+    """Render the ANPR upload form."""
+    return render_template("index.html", result=None, error=None)
 
 
 @app.route("/analyze", methods=["POST"])
 def analyze():
     """Accept an uploaded vehicle image, run ANPR, and display extracted results."""
-    records = load_records(OUTPUT_DIR / "records")
     file = request.files.get("image")
 
     if file is None or not file.filename:
@@ -40,7 +46,6 @@ def analyze():
                 "index.html",
                 result=None,
                 error="Please select a vehicle image to analyze.",
-                records=records[:10],
             ),
             400,
         )
@@ -52,12 +57,12 @@ def analyze():
                 "index.html",
                 result=None,
                 error="Unsupported file type. Upload PNG, JPG, JPEG, BMP, or WEBP.",
-                records=records[:10],
             ),
             400,
         )
 
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    _clear_uploads()
     saved_path = UPLOAD_DIR / filename
     file.save(saved_path)
 
@@ -69,36 +74,29 @@ def analyze():
                 "index.html",
                 result=None,
                 error=f"Analysis failed: {exc}",
-                records=records[:10],
             ),
             500,
         )
+    finally:
+        saved_path.unlink(missing_ok=True)
 
-    records = load_records(OUTPUT_DIR / "records")
     if not result.get("plate_detected"):
         return (
             render_template(
                 "index.html",
                 result=result,
                 error=result.get("error", "No number plate detected."),
-                records=records[:10],
             ),
             422,
         )
 
-    return render_template("index.html", result=result, error=None, records=records[:10])
+    return render_template("index.html", result=result, error=None)
 
 
 @app.route("/outputs/detections/<path:filename>", methods=["GET"])
 def serve_detection(filename: str):
     """Serve generated annotated and preprocessed plate images."""
     return send_from_directory(OUTPUT_DIR / "detections", filename)
-
-
-@app.route("/api/records", methods=["GET"])
-def api_records():
-    """Return saved ANPR detection records as JSON."""
-    return jsonify(load_records(OUTPUT_DIR / "records"))
 
 
 if __name__ == "__main__":
